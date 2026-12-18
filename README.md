@@ -37,3 +37,24 @@ and restart any running Vite development server.
 ## License
 
 AGPL-3.0. The dashboard adapts the Proxmotion default theme.
+
+## Release packages
+
+Download the .proxtheme file from [Releases](https://github.com/proxmotion-devs/Proxmotion-Material-Theme/releases).
+It is a ZIP archive containing a single material directory. Compare its SHA-256
+with the release notes. In a clean panel checkout, use the following commands
+instead of the git clone step above, then build both themes as documented.
+
+```sh
+sha256sum material-1.0.0.proxtheme
+unzip material-1.0.0.proxtheme -d themes
+```
+
+The package contains source code. Theme API 1.0 requires a frontend rebuild.
+
+### Maintainers
+
+Pull requests and main pushes validate and package the theme. To publish,
+commit the new numeric version in theme.json, then tag the matching commit
+and push the tag (for example, v1.0.0). Only matching tags publish a release.
+Run `python3 .github/package.py v1.0.0` locally with Python 3.10+ to test packaging.
