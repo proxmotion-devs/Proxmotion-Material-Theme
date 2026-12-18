@@ -3,23 +3,38 @@ name: Material theme
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'release/v*']
     tags: ['v*']
 
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || startsWith(github.ref, 'refs/heads/release/v') && github.ref_name || '' }}
+
 jobs:
   package:
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve release tag
+        id: source
+        run: |
+          if [[ -n "$RELEASE_TAG" ]]; then
+            tag="${RELEASE_TAG#release/}"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ steps.source.outputs.ref || github.sha }}
       - name: Validate and package
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            python3 .github/package.py "$GITHUB_REF_NAME"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            python3 .github/package.py "${RELEASE_TAG#release/}"
           else
             python3 .github/package.py
           fi
@@ -34,7 +49,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && needs.package.outputs.tag != ''
     needs: package
     permissions:
       contents: write
@@ -51,5 +66,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum --check SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --verify-tag --notes "SHA-256: $(cat SHA256SUMS)" \
-            --title "Material $GITHUB_REF_NAME" *.proxtheme
+          gh release create "${RELEASE_TAG#release/}" --verify-tag --notes "SHA-256: $(cat SHA256SUMS)" \
+            --title "Material ${RELEASE_TAG#release/}" *.proxtheme

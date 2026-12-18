@@ -58,3 +58,7 @@ Pull requests and main pushes validate and package the theme. To publish,
 commit the new numeric version in theme.json, then tag the matching commit
 and push the tag (for example, v1.0.0). Only matching tags publish a release.
 Run `python3 .github/package.py v1.0.0` locally with Python 3.10+ to test packaging.
+
+If a tag push did not trigger Actions, push a recovery branch from main
+with `git push origin main:refs/heads/release/v1.0.0`. The workflow checks
+out the existing tag for packaging. It does not replace existing releases.
