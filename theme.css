@@ -1,0 +1,187 @@
+:root {
+    --radius: 0.875rem;
+    --background: #f6f6fc;
+    --foreground: #191b26;
+    --card: #fff;
+    --primary: #494db1;
+    --primary-foreground: #fff;
+    --secondary: #e3e3fa;
+    --secondary-foreground: #282959;
+    --muted: #ededf6;
+    --muted-foreground: #56596c;
+    --border: #dedfea;
+    --input: #9394a5;
+    --ring: #4448bb;
+    --sidebar: #efeff9;
+    --shadow-material: 0 1px 3px #16174212, 0 3px 9px #16174206;
+    --tones: #dfe1ff;
+    --mint: #b9f2da;
+    --amber: #ffe1ac;
+    --sky: #c9e8ff;
+    --rose: #ffdad9;
+}
+
+.dark {
+    --background: #11121a;
+    --foreground: #edeefa;
+    --card: #1d1f2c;
+    --primary: #c1c3ff;
+    --primary-foreground: #212478;
+    --secondary: #383a60;
+    --secondary-foreground: #e4e4ff;
+    --muted: #292b3b;
+    --muted-foreground: #bdc0d3;
+    --border: #37394b;
+    --input: #82859c;
+    --ring: #c1c3ff;
+    --sidebar: #171924;
+    --shadow-material: 0 2px 6px #0003;
+    --tones: #383c78;
+    --mint: #164e41;
+    --amber: #60451c;
+    --sky: #224766;
+    --rose: #693338;
+}
+
+:root,
+.dark {
+    --sidebar-background: var(--sidebar);
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --accent: var(--secondary);
+    --accent-foreground: var(--secondary-foreground);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-accent: var(--tones);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+}
+
+[data-sidebar='menu-button'],
+[data-slot='button'],
+[data-slot='badge'] {
+    border-radius: 100vmax;
+}
+
+[data-sidebar='menu-button'][data-active='true'] {
+    background: var(--tones);
+    font-weight: 600;
+}
+
+[data-slot='sidebar-inset'] > header {
+    background: var(--sidebar);
+    border-color: transparent;
+}
+
+[data-slot='sidebar-inset'] h1 {
+    font-size: clamp(1.45rem, 2.2vw, 1.875rem);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+}
+
+[data-slot='card'],
+.material-dashboard section,
+[data-slot='sidebar-inset']
+    :where(section, div).rounded-xl.border:not([class*='bg-']) {
+    background-color: var(--card);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-material);
+}
+
+[data-slot='dialog-content'] {
+    border-radius: 1.75rem;
+    background: var(--card);
+}
+
+[data-slot='input'],
+[data-slot='select-trigger'],
+[data-slot='textarea'] {
+    border-radius: 0.5rem;
+    box-shadow: none;
+}
+
+[data-slot='input']:focus-visible,
+[data-slot='select-trigger']:focus-visible,
+[data-slot='textarea']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}
+
+[data-slot='sidebar-inset'] thead {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+}
+
+.material-metric {
+    --tone: var(--tones);
+    border-radius: 1.4rem;
+    background: color-mix(in srgb, var(--tone) 38%, var(--card));
+    overflow-wrap: anywhere;
+}
+
+.material-metric:nth-child(2) {
+    --tone: var(--mint);
+}
+.material-metric:nth-child(3) {
+    --tone: var(--amber);
+}
+.material-metric:nth-child(4) {
+    --tone: var(--sky);
+}
+.material-metric:nth-child(5) {
+    --tone: var(--rose);
+}
+.material-metric:hover {
+    background: color-mix(in srgb, var(--tone) 70%, var(--card));
+}
+
+.material-icon {
+    background: var(--tone);
+    border-radius: 50%;
+    padding: 0.625rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.625rem;
+}
+
+.material-auth > div {
+    padding-block: 5rem;
+    background:
+        radial-gradient(
+            circle at 12% 15%,
+            var(--tones) 0 14vw,
+            transparent 14.1vw
+        ),
+        radial-gradient(
+            circle at 90% 90%,
+            var(--mint) 0 19vw,
+            transparent 19.1vw
+        ),
+        var(--sidebar);
+}
+
+.material-auth .max-w-sm {
+    max-width: 28rem;
+    padding: clamp(1.25rem, 5vw, 2.5rem);
+    background: var(--card);
+    border-radius: 2rem;
+    box-shadow: var(--shadow-material);
+}
+
+.material-auth input:not([type='checkbox']),
+.material-auth button[type='submit'] {
+    min-height: 2.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-slot='button']:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+    .material-metric:hover {
+        box-shadow: var(--shadow-material);
+    }
+}
