@@ -10,14 +10,15 @@ dependencies or font requests.
 
 ## Install from the panel
 
-Material 1.0.1 targets **Proxmotion 1.0.6-beta.6** (Theme API 1.2).
+Material 1.0.1 targets **Proxmotion 1.0.6-beta.7** (Theme API 1.2).
 Download the matching signed `material-1.0.1.proxtheme` and `SHA256SUMS`
 from [Releases](https://github.com/proxmotion-devs/Proxmotion-Material-Theme/releases).
 Check the download with `sha256sum --check SHA256SUMS`. The GitHub source
 ZIP and the original 1.0.0 archive contain uncompiled sources.
 
-Confirm the publisher's Ed25519 public key independently before adding
-`"material":"<verified base64 public key>"` to the JSON object in
+Compare [material.pub](material.pub) with an independently verified copy of the
+publisher's Ed25519 public key before adding
+`"material":"cZszxN6FiA4L/T31avZznJy8tgpQqCDn/3gxe37bZLw="` to the JSON object in
 `PANEL_THEME_KEYS`. Refresh the panel configuration cache. Do not deploy
 a local build of the same theme ID on the target. In **Themes**, upload the
 file, review the publisher, confirm installation, then choose **Activate**.
@@ -26,7 +27,7 @@ with the extension `.zip`.
 
 ## Build from source (development)
 
-Use a Proxmotion 1.0.6-beta.6 source checkout, PHP, Composer and npm
+Use a Proxmotion 1.0.6-beta.7 source checkout, PHP, Composer and npm
 dependencies installed. Run these commands from the panel directory in a
 POSIX shell.
 
