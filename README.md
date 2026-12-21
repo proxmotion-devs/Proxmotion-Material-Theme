@@ -8,9 +8,26 @@ dependencies or font requests.
 - Responsive dashboard with links to server status filters
 - Authentication card with the original language switcher and passkey flow
 
-## Install
+## Install from the panel
 
-Use a Proxmotion source checkout with Theme API 1.x, PHP, Composer and npm
+Material 1.0.1 targets **Proxmotion 1.0.6-beta.7** (Theme API 1.2).
+Download the matching signed `material-1.0.1.proxtheme` and `SHA256SUMS`
+from [Releases](https://github.com/proxmotion-devs/Proxmotion-Material-Theme/releases).
+Check the download with `sha256sum --check SHA256SUMS`. The GitHub source
+ZIP and the original 1.0.0 archive contain uncompiled sources.
+
+Compare [material.pub](material.pub) with an independently verified copy of the
+publisher's Ed25519 public key before adding
+`"material":"cZszxN6FiA4L/T31avZznJy8tgpQqCDn/3gxe37bZLw="` to the JSON object in
+`PANEL_THEME_KEYS`. Refresh the panel configuration cache. Do not deploy
+a local build of the same theme ID on the target. In **Themes**, upload the
+file, review the publisher, confirm installation, then choose **Activate**.
+Use **Restore default** before uninstalling. A signed package also works
+with the extension `.zip`.
+
+## Build from source (development)
+
+Use a Proxmotion 1.0.6-beta.7 source checkout, PHP, Composer and npm
 dependencies installed. Run these commands from the panel directory in a
 POSIX shell.
 
@@ -38,27 +55,25 @@ and restart any running Vite development server.
 
 AGPL-3.0. The dashboard adapts the Proxmotion default theme.
 
-## Release packages
+## Maintainers
 
-Download the .proxtheme file from [Releases](https://github.com/proxmotion-devs/Proxmotion-Material-Theme/releases).
-It is a ZIP archive containing a single material directory. Compare its SHA-256
-with the release notes. In a clean panel checkout, use the following commands
-instead of the git clone step above, then build both themes as documented.
+The workflow builds against the pinned panel commit. For each new panel
+release update the pin, release notes and compatibility instructions, and
+increment the numeric version in theme.json. Test in a clean build checkout
+with the theme sources under `panel/themes/material`.
 
 ```sh
-sha256sum material-1.0.0.proxtheme
-unzip material-1.0.0.proxtheme -d themes
+(cd /path/to/panel && THEME_PACKAGE=1 PANEL_THEME=material npm run build)
+python3 .github/package.py /path/to/panel
+(cd dist && sha256sum --check SHA256SUMS)
 ```
 
-The package contains source code. Theme API 1.0 requires a frontend rebuild.
-
-### Maintainers
-
-Pull requests and main pushes validate and package the theme. To publish,
-commit the new numeric version in theme.json, then tag the matching commit
-and push the tag (for example, v1.0.0). Only matching tags publish a release.
-Run `python3 .github/package.py v1.0.0` locally with Python 3.10+ to test packaging.
-
-If a tag push did not trigger Actions, push a recovery branch from main
-with `git push origin main:refs/heads/release/v1.0.0`. The workflow checks
-out the existing tag for packaging. It does not replace existing releases.
+Use a fresh dist directory. Without a tag the script generates a one-time
+test key. Pull requests and main pushes never publish these packages.
+For releases set the Actions secret `MATERIAL_SIGNING_KEY` (base64 Ed25519
+64-byte secret key) and variable `MATERIAL_PUBLIC_KEY` (matching base64
+32-byte public key). Keep signing credentials outside the repository.
+Protect release tags and recovery branches. Push a matching tag such as
+`v1.0.1`. To retry an existing tag push `release/v1.0.1` from main. The
+workflow checks out that tag, verifies the package with the panel's installer
+and publishes the archive and checksums. Never reuse a released version.
