@@ -1,46 +1,59 @@
-"""Build reproducible Material theme archives from tracked theme sources."""
+"""Sign a portable Material build with Proxmotion and verify it through the installer."""
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
 
-manifest = json.loads(Path("theme.json").read_text(encoding="utf-8"))
-version = manifest["version"]
+panel = Path(sys.argv[1]).resolve()
+theme = json.loads(Path("theme.json").read_text(encoding="utf-8"))
+version = theme["version"]
 if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version, re.ASCII):
     sys.exit("Expected a numeric major.minor.patch version")
-if (manifest["id"], manifest["extends"], manifest["api"]) != ("material", "default", "^1.0"):
+if (theme["id"], theme["extends"], theme["api"]) != ("material", "default", "^1.2"):
     sys.exit("Unexpected theme identity, parent or API")
-if len(sys.argv) > 1 and sys.argv[1] != f"v{version}":
-    sys.exit(f"Expected tag v{version}")
 
-files = {"theme.json", "theme.css", "LICENSE", "README.md"}
-tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-files.update(name for name in tracked if name.startswith(
-    ("pages/", "layouts/", "components/", "assets/")
-))
-if not {"pages/admin/Dashboard.vue", "layouts/AuthLayout.vue"} <= files:
-    sys.exit("Missing Material views")
+secret = os.environ.pop("MATERIAL_SIGNING_KEY", "").strip()
+public = os.environ.get("MATERIAL_PUBLIC_KEY", "").strip()
+if len(sys.argv) == 3:
+    if sys.argv[2] != f"v{version}":
+        sys.exit(f"Expected tag v{version}")
+    if not secret or not public:
+        sys.exit("Release requires MATERIAL_SIGNING_KEY and MATERIAL_PUBLIC_KEY")
+elif len(sys.argv) == 2:
+    # Never use release credentials or publish artifacts from a test build.
+    secret, public = subprocess.check_output([
+        "php", "-r", "$k=sodium_crypto_sign_keypair();"
+        "echo base64_encode(sodium_crypto_sign_secretkey($k)),' ',"
+        "base64_encode(sodium_crypto_sign_publickey($k));"
+    ], text=True).split()
+else:
+    sys.exit("Usage: package.py PANEL_DIRECTORY [vX.Y.Z]")
 
-out = Path("dist")
+out = Path("dist").resolve()
 out.mkdir(exist_ok=True)
 archive = out / f"material-{version}.proxtheme"
-with ZipFile(archive, "w") as package:
-    for name in sorted(files):
-        path = Path(name)
-        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
-            sys.exit(f"Invalid theme file: {name}")
-        entry = ZipInfo(f"material/{name}")
-        entry.create_system = 3
-        entry.external_attr = 0o100644 << 16
-        package.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
-
+subprocess.run(["php", "tools/pack-theme.php", "material", "material", str(archive)],
+               input=secret.encode("ascii"), cwd=panel, check=True)
 with ZipFile(archive) as package:
-    if package.testzip() or json.loads(package.read("material/theme.json")) != manifest:
-        sys.exit("Archive validation failed")
+    manifest = json.loads(package.read("package.json"))
+    if manifest["id"] != theme["id"] or manifest["version"] != version:
+        sys.exit("Stale Material build")
+
+subprocess.run(["php", "-r", r"""
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+# Simulate an installation without a locally deployed Material build.
+$app->usePublicPath(dirname($argv[1]));
+config(['proxmotion.theme_keys' => ['material' => $argv[2]]]);
+app(App\Domain\Settings\ThemePackages::class)->upload($argv[1], null);
+""", "--", str(archive), public], cwd=panel, check=True)
 
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 (out / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="ascii", newline="\n")
+print(f"Verified Material {version} for Proxmotion {manifest['panel']} (public key {public})")
