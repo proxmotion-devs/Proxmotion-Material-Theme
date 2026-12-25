@@ -50,9 +50,18 @@ $app = require 'bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 # Simulate an installation without a locally deployed Material build.
 $app->usePublicPath(dirname($argv[1]));
-config(['proxmotion.theme_keys' => ['material' => $argv[2]]]);
+$keys = config('proxmotion.theme_official_keys', []);
+if (!isset($keys['material'])) {
+    # Older supported panels require operator configuration.
+    config(['proxmotion.theme_keys' => ['material' => $argv[2]]]);
+} elseif ($argv[3] === 'test') {
+    # PR builds verify with a throwaway key in this PHP process only.
+    config(['proxmotion.theme_official_keys' => ['material' => $argv[2]]]);
+} elseif ($keys['material'] !== $argv[2]) {
+    throw new RuntimeException('The release key does not match the official key in the target panel.');
+}
 app(App\Domain\Settings\ThemePackages::class)->upload($argv[1], null);
-""", "--", str(archive), public], cwd=panel, check=True)
+""", "--", str(archive), public, "release" if len(sys.argv) == 3 else "test"], cwd=panel, check=True)
 
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
 (out / "SHA256SUMS").write_text(f"{digest}  {archive.name}\n", encoding="ascii", newline="\n")

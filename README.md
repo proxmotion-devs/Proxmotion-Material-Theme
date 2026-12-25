@@ -10,24 +10,26 @@ dependencies or font requests.
 
 ## Install from the panel
 
-Material 1.0.1 targets **Proxmotion 1.0.6-beta.7** (Theme API 1.2).
-Download the matching signed `material-1.0.1.proxtheme` and `SHA256SUMS`
+Material 1.0.2 targets **Proxmotion 1.0.9-beta.3** (Theme API 1.2).
+Download the matching signed `material-1.0.2.proxtheme` and `SHA256SUMS`
 from [Releases](https://github.com/proxmotion-devs/Proxmotion-Material-Theme/releases).
 Check the download with `sha256sum --check SHA256SUMS`. The GitHub source
 ZIP and the original 1.0.0 archive contain uncompiled sources.
 
-Compare [material.pub](material.pub) with an independently verified copy of the
-publisher's Ed25519 public key before adding
-`"material":"cZszxN6FiA4L/T31avZznJy8tgpQqCDn/3gxe37bZLw="` to the JSON object in
-`PANEL_THEME_KEYS`. Refresh the panel configuration cache. Do not deploy
-a local build of the same theme ID on the target. In **Themes**, upload the
-file, review the publisher, confirm installation, then choose **Activate**.
-Use **Restore default** before uninstalling. A signed package also works
-with the extension `.zip`.
+In **Settings → Appearance**, upload the file, review the publisher, confirm installation,
+then choose **Activate**. Use **Restore default** before uninstalling.
+A signed package also works with the extension `.zip`.
+Use a panel installation without an operator-deployed Material build.
+
+Proxmotion 1.0.9-beta.3 includes Material's public key.
+If you use Material 1.0.1 with Proxmotion 1.0.6-beta.7, verify [material.pub](material.pub)
+against an independently verified copy before adding it as the `material` key
+in the JSON object in `PANEL_THEME_KEYS`. Refresh the panel configuration
+cache after editing that setting.
 
 ## Build from source (development)
 
-Use a Proxmotion 1.0.6-beta.7 source checkout, PHP, Composer and npm
+Use a Proxmotion 1.0.9-beta.3 source checkout, PHP, Composer and npm
 dependencies installed. Run these commands from the panel directory in a
 POSIX shell.
 
@@ -61,6 +63,10 @@ The workflow builds against the pinned panel commit. For each new panel
 release update the pin, release notes and compatibility instructions, and
 increment the numeric version in theme.json. Test in a clean build checkout
 with the theme sources under `panel/themes/material`.
+
+A `codex/material-candidate-vX.Y.Z` branch builds an official signed
+workflow artifact for testing. Publishing the release requires its version
+tag.
 
 ```sh
 (cd /path/to/panel && THEME_PACKAGE=1 PANEL_THEME=material npm run build)
